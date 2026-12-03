@@ -1,0 +1,33 @@
+{
+  "name": "collabboard",
+  "version": "1.0.0",
+  "description": "Real-time collaborative whiteboard for sketching, planning, and sharing ideas",
+  "main": "index.js",
+  "scripts": {
+    "postinstall": "npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -k -n BACKEND,FRONTEND -c red,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "start": "npm start --prefix server",
+    "build": "npm run build --prefix client"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abmdevx/collabboard.git"
+  },
+  "keywords": [
+    "collabboard",
+    "collaborative-whiteboard",
+    "real-time",
+    "whiteboard",
+    "socket.io",
+    "react",
+    "vite",
+    "express",
+    "mongodb"
+  ],
+  "type": "commonjs",
+  "homepage": "https://github.com/abmdevx/collabboard#readme",
+  "private": true,
+  "devDependencies": {
+    "concurrently": "^10.0.3"
+  }
+}
