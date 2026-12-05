@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const canvasStateSchema = new mongoose.Schema(
   {
@@ -18,4 +18,4 @@ const canvasStateSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("CanvasState", canvasStateSchema);
+export default mongoose.model("CanvasState", canvasStateSchema);

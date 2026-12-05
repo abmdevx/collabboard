@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const chatMessageSchema = new mongoose.Schema(
   {
@@ -32,4 +32,4 @@ const roomSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("Room", roomSchema);
+export default mongoose.model("Room", roomSchema);

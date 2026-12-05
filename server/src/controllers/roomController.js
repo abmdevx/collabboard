@@ -1,13 +1,19 @@
-const Room = require("../models/Room");
-const mongoose = require("mongoose");
-const { generateRoomId } = require("../utils/roomId");
-const { getRoomUsers, ensureRoomMeta, getRoomMeta, getRoomMessages, setRoomMessages } = require("../utils/memoryStore");
+import Room from "../models/Room.js";
+import { isDbConnected } from "../config/db.js";
+import { generateRoomId } from "../utils/roomId.js";
+import {
+  getRoomUsers,
+  ensureRoomMeta,
+  getRoomMeta,
+  getRoomMessages,
+  setRoomMessages,
+} from "../utils/memoryStore.js";
 
-async function createRoom(req, res) {
+export async function createRoom(req, res) {
   try {
     const roomId = generateRoomId();
 
-    if (mongoose.connection.readyState === 1) {
+    if (isDbConnected()) {
       const room = await Room.create({ roomId, users: [] });
       return res.status(201).json({ roomId: room.roomId, createdAt: room.createdAt });
     }
@@ -19,32 +25,25 @@ async function createRoom(req, res) {
   }
 }
 
-async function getRoom(req, res) {
+export async function getRoom(req, res) {
   try {
     const { roomId } = req.params;
-    let room = null;
-
-    if (mongoose.connection.readyState === 1) {
-      room = await Room.findOne({ roomId }).lean();
-    } else {
-      room = getRoomMeta(roomId);
-    }
+    const dbConnected = isDbConnected();
+    const room = dbConnected ? await Room.findOne({ roomId }).lean() : getRoomMeta(roomId);
 
     if (!room) {
       return res.status(404).json({ message: "Room not found" });
     }
 
-    const activeUsers = getRoomUsers(roomId);
     let messages = getRoomMessages(roomId);
-
-    if (mongoose.connection.readyState === 1) {
+    if (dbConnected) {
       messages = room.chatMessages || [];
       setRoomMessages(roomId, messages);
     }
 
     return res.status(200).json({
       roomId,
-      users: activeUsers,
+      users: getRoomUsers(roomId),
       chatMessages: messages,
       createdAt: room.createdAt,
     });
@@ -52,8 +51,3 @@ async function getRoom(req, res) {
     return res.status(500).json({ message: "Unable to fetch room", error: error.message });
   }
 }
-
-module.exports = {
-  createRoom,
-  getRoom,
-};

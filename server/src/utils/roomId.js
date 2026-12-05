@@ -1,9 +1,3 @@
-const crypto = require("crypto");
+import { randomBytes } from "node:crypto";
 
-function generateRoomId() {
-  return crypto.randomBytes(4).toString("hex");
-}
-
-module.exports = {
-  generateRoomId,
-};
+export const generateRoomId = () => randomBytes(4).toString("hex");

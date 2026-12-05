@@ -15,17 +15,21 @@ The `server/` directory contains the Node.js backend for CollabBoard. It exposes
 
 ```text
 src/
+  config/        Environment values and MongoDB connection
   controllers/   Room and canvas request handlers
+  middleware/    404 and error handlers
   models/        Mongoose room and canvas models
-  routes/        REST API routes
-  socket/        Socket.IO event registration
+  routes/        REST API routes (index.js mounts them under /api)
+  services/      Shared room and canvas logic
+  socket/        Socket.IO event names and handlers (room, canvas, chat, voice)
   utils/         Room IDs and in-memory storage
-  index.js       Express, HTTP, Socket.IO, and database startup
+  app.js         Express app
+  server.js      HTTP server, Socket.IO, and startup
 ```
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 20 or newer
 - npm
 - MongoDB is optional for local development
 

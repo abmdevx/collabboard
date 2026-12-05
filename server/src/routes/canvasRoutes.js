@@ -1,9 +1,9 @@
-const express = require("express");
-const { saveCanvas, getCanvas } = require("../controllers/canvasController");
+import { Router } from "express";
+import { saveCanvas, getCanvas } from "../controllers/canvasController.js";
 
-const router = express.Router();
+const router = Router();
 
 router.post("/save", saveCanvas);
 router.get("/:roomId", getCanvas);
 
-module.exports = router;
+export default router;

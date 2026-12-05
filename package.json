@@ -2,7 +2,6 @@
   "name": "collabboard",
   "version": "1.0.0",
   "description": "Real-time collaborative whiteboard for sketching, planning, and sharing ideas",
-  "main": "index.js",
   "scripts": {
     "postinstall": "npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -k -n BACKEND,FRONTEND -c red,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
@@ -24,7 +23,7 @@
     "express",
     "mongodb"
   ],
-  "type": "commonjs",
+  "type": "module",
   "homepage": "https://github.com/abmdevx/collabboard#readme",
   "private": true,
   "devDependencies": {

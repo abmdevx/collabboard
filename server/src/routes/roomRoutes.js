@@ -1,9 +1,9 @@
-const express = require("express");
-const { createRoom, getRoom } = require("../controllers/roomController");
+import { Router } from "express";
+import { createRoom, getRoom } from "../controllers/roomController.js";
 
-const router = express.Router();
+const router = Router();
 
 router.post("/create", createRoom);
 router.get("/:roomId", getRoom);
 
-module.exports = router;
+export default router;

@@ -1,8 +1,9 @@
-const CanvasState = require("../models/CanvasState");
-const mongoose = require("mongoose");
-const { getRoomElements, setRoomElements } = require("../utils/memoryStore");
+import CanvasState from "../models/CanvasState.js";
+import { isDbConnected } from "../config/db.js";
+import { getRoomElements, setRoomElements } from "../utils/memoryStore.js";
+import { persistElements } from "../services/canvasService.js";
 
-async function saveCanvas(req, res) {
+export async function saveCanvas(req, res) {
   try {
     const { roomId, elements } = req.body;
 
@@ -10,14 +11,7 @@ async function saveCanvas(req, res) {
       return res.status(400).json({ message: "roomId and elements are required" });
     }
 
-    if (mongoose.connection.readyState === 1) {
-      await CanvasState.findOneAndUpdate(
-        { roomId },
-        { roomId, elements },
-        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
-      );
-    }
-
+    await persistElements(roomId, elements);
     setRoomElements(roomId, elements);
 
     return res.status(200).json({ message: "Canvas saved" });
@@ -26,27 +20,19 @@ async function saveCanvas(req, res) {
   }
 }
 
-async function getCanvas(req, res) {
+export async function getCanvas(req, res) {
   try {
     const { roomId } = req.params;
-    let canvas = null;
-
-    if (mongoose.connection.readyState === 1) {
-      canvas = await CanvasState.findOne({ roomId }).lean();
-    }
+    const canvas = isDbConnected() ? await CanvasState.findOne({ roomId }).lean() : null;
 
     if (!canvas) {
       return res.status(200).json({ roomId, elements: getRoomElements(roomId) });
     }
 
-    setRoomElements(roomId, canvas.elements || []);
-    return res.status(200).json({ roomId, elements: canvas.elements || [] });
+    const elements = canvas.elements || [];
+    setRoomElements(roomId, elements);
+    return res.status(200).json({ roomId, elements });
   } catch (error) {
     return res.status(500).json({ message: "Unable to fetch canvas", error: error.message });
   }
 }
-
-module.exports = {
-  saveCanvas,
-  getCanvas,
-};
