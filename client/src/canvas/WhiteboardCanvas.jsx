@@ -36,8 +36,8 @@ function getElementBounds(element) {
 
 function drawSelectionGuides(context, elements) {
   context.save();
-  context.strokeStyle = "#0ea5e9";
-  context.fillStyle = "rgba(14, 165, 233, 0.08)";
+  context.strokeStyle = "#7C5CFF";
+  context.fillStyle = "rgba(124, 92, 255, 0.08)";
   context.lineWidth = 1;
   context.setLineDash([5, 4]);
 
@@ -297,7 +297,7 @@ export function WhiteboardCanvas({
   }
 
   return (
-    <div className="relative h-[calc(100vh-180px)] min-h-[420px] w-full overflow-hidden rounded-2xl border border-zinc-700/30 bg-white">
+    <div className="relative h-full min-h-[320px] w-full overflow-hidden bg-white">
       {textEditor ? (
         <input
           ref={textInputRef}
@@ -320,7 +320,7 @@ export function WhiteboardCanvas({
             }
           }}
           placeholder="Type here..."
-          className="absolute z-20 min-w-[140px] rounded border border-sky-400 bg-white px-2 py-1 text-base text-zinc-900 shadow-lg outline-none caret-sky-600"
+          className="absolute z-20 min-w-[140px] rounded border border-brand-violet bg-white px-2 py-1 text-base text-zinc-900 shadow-lg outline-none caret-brand-violet"
           style={{
             left: textEditor.x,
             top: textEditor.y,

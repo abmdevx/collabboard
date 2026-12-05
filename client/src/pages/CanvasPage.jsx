@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { WhiteboardCanvas } from "../canvas/WhiteboardCanvas";
 import { ChatPanel } from "../components/ChatPanel";
 import { CursorLayer } from "../components/CursorLayer";
+import { Logo } from "../components/Logo";
 import { Toolbar } from "../components/Toolbar";
 import { VoiceControls } from "../components/VoiceControls";
 import { useRoomSocket } from "../hooks/useRoomSocket";
@@ -17,7 +18,6 @@ export function CanvasPage() {
   const navigate = useNavigate();
   const [copyState, setCopyState] = useState("idle");
   const [isChatVisible, setIsChatVisible] = useState(false);
-  const [visibleRoomInfo, setVisibleRoomInfo] = useState(null);
 
   const {
     userId,
@@ -202,131 +202,127 @@ export function CanvasPage() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-900 px-3 py-3 md:px-6 md:py-6">
-      <section className="mx-auto max-w-[1400px]">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-zinc-300">
-          <h1 className="font-['Space_Grotesk',sans-serif] text-xl font-semibold text-white md:text-2xl">CollabBoard Room</h1>
-          <div className="flex items-center gap-2 text-sm">
-            <button
-              type="button"
-              onClick={() => setVisibleRoomInfo((current) => (current === "room" ? null : "room"))}
-              className="flex items-center gap-2 rounded bg-zinc-800 p-2 text-sm hover:bg-zinc-700"
-              title="Show room code"
-              aria-label={`Show room code ${roomId}`}
-            >
-              <Hash size={14} aria-hidden="true" />
-              {visibleRoomInfo === "room" ? <span>{roomId}</span> : null}
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisibleRoomInfo((current) => (current === "users" ? null : "users"))}
-              className="flex items-center gap-2 rounded bg-zinc-800 p-2 text-sm hover:bg-zinc-700"
-              title="Show total users"
-              aria-label={`Show total users ${users.length + 1}`}
-            >
-              <UsersRound size={14} aria-hidden="true" />
-              {visibleRoomInfo === "users" ? <span>{users.length + 1}</span> : null}
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisibleRoomInfo((current) => (current === "user" ? null : "user"))}
-              className="flex items-center gap-2 rounded bg-zinc-800 p-2 text-sm hover:bg-zinc-700"
-              title="Show your user ID"
-              aria-label={`Show your user ID ${userId}`}
-            >
-              <UserRound size={14} aria-hidden="true" />
-              {visibleRoomInfo === "user" ? <span>{userId}</span> : null}
-            </button>
+    <main className="flex h-screen flex-col bg-ink text-white">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-ink px-4 py-2.5">
+        <button type="button" onClick={() => navigate("/")} className="rounded-lg" aria-label="Back to home">
+          <Logo markClassName="h-8 w-8" textClassName="hidden text-lg sm:inline" />
+        </button>
+
+        <div className="flex items-center gap-2 text-sm">
+          {copyState === "copied" ? (
+            <span className="rounded-md bg-brand-cyan/15 px-2 py-1 text-xs text-brand-cyan" role="status">
+              Room code copied
+            </span>
+          ) : null}
+          {copyState === "error" ? (
+            <span className="rounded-md bg-brand-pink/15 px-2 py-1 text-xs text-brand-pink" role="alert">
+              Copy failed
+            </span>
+          ) : null}
+
+          <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-ink-700 py-1 pl-2.5 pr-1">
+            <Hash size={14} className="text-slate-400" aria-hidden="true" />
+            <span className="font-mono text-xs text-slate-200" title="Room code">
+              {roomId}
+            </span>
             <button
               type="button"
               onClick={handleCopyRoomCode}
-              className="rounded bg-sky-500 p-2 text-zinc-900 hover:bg-sky-400"
+              className="ml-1 rounded-md bg-brand-violet p-1.5 text-white transition hover:bg-brand-lavender hover:text-ink"
               aria-label={copyState === "copied" ? "Room code copied" : "Copy room code"}
               title={copyState === "copied" ? "Room code copied" : "Copy room code"}
             >
-              {copyState === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+              {copyState === "copied" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
             </button>
-            {copyState === "copied" ? (
-              <span className="rounded bg-emerald-500/20 px-2 py-1 text-xs text-emerald-300" role="status">
-                Room code copied!
-              </span>
-            ) : null}
-            {copyState === "error" ? (
-              <span className="rounded bg-rose-500/20 px-2 py-1 text-xs text-rose-300" role="alert">
-                Copy failed
-              </span>
-            ) : null}
+          </div>
+
+          <span
+            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-ink-700 px-2.5 py-1.5 text-xs text-slate-200"
+            title="People in this room"
+            aria-label={`Total users ${users.length + 1}`}
+          >
+            <UsersRound size={14} className="text-brand-cyan" aria-hidden="true" />
+            {users.length + 1}
+          </span>
+
+          <span
+            className="hidden max-w-[150px] items-center gap-1.5 rounded-lg border border-white/10 bg-ink-700 px-2.5 py-1.5 text-xs text-slate-200 md:flex"
+            title="Your user ID"
+            aria-label={`Your user ID ${userId}`}
+          >
+            <UserRound size={14} className="shrink-0 text-brand-pink" aria-hidden="true" />
+            <span className="truncate">{userId}</span>
+          </span>
+        </div>
+      </header>
+
+      <div className="relative min-h-0 flex-1">
+        <WhiteboardCanvas
+          elements={elements}
+          roomId={roomId}
+          socket={socket}
+          setElements={setElements}
+          selectedTool={selectedTool}
+          color={color}
+          strokeWidth={strokeWidth}
+          userId={userId}
+          fontFamily={fontFamily}
+          fontSize={fontSize}
+        />
+        <CursorLayer cursors={cursors} />
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-40 flex justify-center">
+          <div className="pointer-events-auto max-w-full">
+            <Toolbar
+              onClear={handleClear}
+              onSave={handleSave}
+              selectedTool={selectedTool}
+              onToolChange={setSelectedTool}
+              color={color}
+              onColorChange={setColor}
+              strokeWidth={strokeWidth}
+              onStrokeWidthChange={setStrokeWidth}
+              onUndo={() => {
+                const nextElements = undo();
+                socket?.emit("SCENE_CHANGE", { roomId, elements: nextElements });
+              }}
+              onRedo={() => {
+                const nextElements = redo();
+                socket?.emit("SCENE_CHANGE", { roomId, elements: nextElements });
+              }}
+              fontFamily={fontFamily}
+              onFontFamilyChange={setFontFamily}
+              fontSize={fontSize}
+              onFontSizeChange={setFontSize}
+            />
           </div>
         </div>
 
-        <Toolbar
-          onClear={handleClear}
-          onSave={handleSave}
-          selectedTool={selectedTool}
-          onToolChange={setSelectedTool}
-          color={color}
-          onColorChange={setColor}
-          strokeWidth={strokeWidth}
-          onStrokeWidthChange={setStrokeWidth}
-          onUndo={() => {
-            const nextElements = undo();
-            socket?.emit("SCENE_CHANGE", { roomId, elements: nextElements });
-          }}
-          onRedo={() => {
-            const nextElements = redo();
-            socket?.emit("SCENE_CHANGE", { roomId, elements: nextElements });
-          }}
-          fontFamily={fontFamily}
-          onFontFamilyChange={setFontFamily}
-          fontSize={fontSize}
-          onFontSizeChange={setFontSize}
+        <VoiceControls
+          isJoining={isJoining}
+          isInVoice={isInVoice}
+          isMuted={isMuted}
+          isSpeaking={isSpeaking}
+          activeSpeakerIds={activeSpeakerIds}
+          participantCount={participantCount}
+          onJoin={joinVoice}
+          onLeave={leaveVoice}
+          onToggleMute={toggleMute}
+          remotePeers={remotePeers}
+          error={voiceError}
+          isChatVisible={isChatVisible}
+          onChatToggle={() => setIsChatVisible((visible) => !visible)}
         />
 
-        <div className="mt-3">
-          <VoiceControls
-            isJoining={isJoining}
-            isInVoice={isInVoice}
-            isMuted={isMuted}
-            isSpeaking={isSpeaking}
-            activeSpeakerIds={activeSpeakerIds}
-            participantCount={participantCount}
-            onJoin={joinVoice}
-            onLeave={leaveVoice}
-            onToggleMute={toggleMute}
-            remotePeers={remotePeers}
-            error={voiceError}
-            isChatVisible={isChatVisible}
-            onChatToggle={() => setIsChatVisible((visible) => !visible)}
+        {isChatVisible ? (
+          <ChatPanel
+            userId={userId}
+            messages={messages}
+            onSendMessage={handleSendMessage}
+            onClose={() => setIsChatVisible(false)}
           />
-        </div>
-
-        <div className="relative mt-3">
-          <div className="relative flex-1">
-            <WhiteboardCanvas
-              elements={elements}
-              roomId={roomId}
-              socket={socket}
-              setElements={setElements}
-              selectedTool={selectedTool}
-              color={color}
-              strokeWidth={strokeWidth}
-              userId={userId}
-              fontFamily={fontFamily}
-              fontSize={fontSize}
-            />
-            <CursorLayer cursors={cursors} />
-          </div>
-
-          {isChatVisible ? (
-            <ChatPanel
-              userId={userId}
-              messages={messages}
-              onSendMessage={handleSendMessage}
-              onClose={() => setIsChatVisible(false)}
-            />
-          ) : null}
-        </div>
-      </section>
+        ) : null}
+      </div>
     </main>
   );
 }

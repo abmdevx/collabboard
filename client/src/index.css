@@ -1,38 +1,53 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  font-family: "IBM Plex Mono", monospace;
-}
-
-* {
-  box-sizing: border-box;
-}
-
 html,
 body,
 #root {
-  margin: 0;
   min-height: 100%;
 }
 
 body {
-  min-height: 100vh;
+  margin: 0;
+  background: #0b1020;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
-.toolbar-panel {
-  animation: panel-in 320ms ease-out both;
+/* Round color swatch for the native color input */
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch,
+input[type="color"]::-moz-color-swatch {
+  border: 0;
+  border-radius: 9999px;
+}
+
+/* Soft dotted background used on the landing page */
+.dot-grid {
+  background-image: radial-gradient(rgba(165, 147, 255, 0.18) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.panel-in {
+  animation: panel-in 280ms ease-out both;
 }
 
 @keyframes panel-in {
   from {
-    transform: translateY(-10px);
+    transform: translateY(-8px);
     opacity: 0;
   }
-
   to {
     transform: translateY(0);
     opacity: 1;

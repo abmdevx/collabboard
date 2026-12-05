@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 128" width="440" height="128" role="img" aria-label="CollabBoard">
+  <rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#2A3052" stroke-width="2"/>
+  <rect width="128" height="128" rx="30" fill="#0B1020"/>
+  <rect x="40" y="16" width="48" height="12" rx="6" fill="#22D3EE"/>
+  <path d="M42 30 L86 30 Q96 62 64 108 Q32 62 42 30 Z" fill="#7C5CFF"/>
+  <path d="M64 66 L64 108" stroke="#0B1020" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="64" cy="60" r="6.5" fill="#0B1020"/>
+  <text x="148" y="80" font-family="'Space Grotesk','Inter','Segoe UI',system-ui,sans-serif" font-size="52" font-weight="700" letter-spacing="-1.5" fill="#FFFFFF">Collab<tspan fill="#A593FF">Board</tspan></text>
+</svg>

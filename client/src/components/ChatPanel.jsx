@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 
 function formatTime(value) {
   const date = new Date(value);
@@ -37,13 +37,13 @@ export function ChatPanel({ userId, messages, onSendMessage, onClose }) {
   }
 
   return (
-    <aside className="absolute right-3 top-3 z-20 flex h-[min(420px,calc(100%-1.5rem))] max-h-[420px] w-[min(300px,calc(100%-1.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-700/40 bg-zinc-950/95 shadow-2xl backdrop-blur">
-      <header className="flex items-center justify-between border-b border-zinc-700/50 px-4 py-3">
-        <h2 className="font-['Space_Grotesk',sans-serif] text-base font-semibold text-zinc-100">Room Chat</h2>
+    <aside className="panel-in absolute bottom-20 right-4 top-32 z-20 flex max-h-[460px] w-[min(320px,calc(100%-2rem))] flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink/95 shadow-2xl shadow-black/50 backdrop-blur md:top-20">
+      <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+        <h2 className="font-display text-base font-bold text-white">Room chat</h2>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md px-2 py-1 text-lg leading-none text-zinc-400 hover:bg-zinc-800 hover:text-white"
+          className="rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
           aria-label="Close chat"
         >
           <X size={18} aria-hidden="true" />
@@ -52,7 +52,7 @@ export function ChatPanel({ userId, messages, onSendMessage, onClose }) {
 
       <div ref={messagesRef} className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
         {renderedMessages.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-zinc-700/60 bg-zinc-900/70 px-3 py-2 text-xs text-zinc-400">
+          <p className="rounded-lg border border-dashed border-white/15 px-3 py-2 text-xs text-slate-400">
             No messages yet. Say hello to your collaborators.
           </p>
         ) : (
@@ -60,12 +60,19 @@ export function ChatPanel({ userId, messages, onSendMessage, onClose }) {
             const isSelf = message.userId === userId;
 
             return (
-              <div key={message.id} className={`rounded-lg px-3 py-2 ${isSelf ? "bg-emerald-500/20" : "bg-zinc-800/90"}`}>
-                <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
-                  <span className={`font-semibold ${isSelf ? "text-emerald-300" : "text-zinc-300"}`}>{message.userId}</span>
-                  <span className="text-zinc-500">{formatTime(message.createdAt)}</span>
+              <div
+                key={message.id}
+                className={`max-w-[88%] rounded-xl px-3 py-2 ${
+                  isSelf ? "ml-auto bg-brand-violet/25" : "bg-ink-600"
+                }`}
+              >
+                <div className="mb-0.5 flex items-center justify-between gap-3 text-[11px]">
+                  <span className={`font-semibold ${isSelf ? "text-brand-lavender" : "text-brand-cyan"}`}>
+                    {isSelf ? "You" : message.userId}
+                  </span>
+                  <span className="text-slate-500">{formatTime(message.createdAt)}</span>
                 </div>
-                <p className="break-words text-sm text-zinc-100">{message.text}</p>
+                <p className="break-words text-sm text-slate-100">{message.text}</p>
               </div>
             );
           })
@@ -73,7 +80,7 @@ export function ChatPanel({ userId, messages, onSendMessage, onClose }) {
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={handleSend} className="border-t border-zinc-700/50 p-3">
+      <form onSubmit={handleSend} className="border-t border-white/10 p-3">
         <div className="flex items-center gap-2">
           <input
             type="text"
@@ -81,10 +88,14 @@ export function ChatPanel({ userId, messages, onSendMessage, onClose }) {
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Type a message"
             maxLength={400}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-emerald-400"
+            className="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none placeholder:text-slate-500 focus:border-brand-violet"
           />
-          <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-medium text-zinc-900 hover:bg-emerald-400">
-            Send
+          <button
+            type="submit"
+            className="rounded-lg bg-brand-violet p-2.5 text-white transition hover:bg-brand-lavender hover:text-ink"
+            aria-label="Send message"
+          >
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
       </form>

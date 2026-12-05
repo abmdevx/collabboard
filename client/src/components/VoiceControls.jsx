@@ -32,78 +32,93 @@ export function VoiceControls({
 }) {
   return (
     <>
-      <div className="rounded-xl border border-zinc-700 bg-zinc-900/70 px-3 py-2">
-      <div className="flex flex-wrap items-center gap-2">
-        {!isInVoice ? (
+      <div className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2">
+        <div className="panel-in flex items-center gap-1.5 rounded-full border border-white/10 bg-ink/90 p-1.5 shadow-2xl shadow-black/40 backdrop-blur">
+          {!isInVoice ? (
+            <button
+              type="button"
+              onClick={onJoin}
+              disabled={isJoining}
+              className="inline-flex items-center gap-2 rounded-full bg-brand-violet px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-lavender hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+              aria-label={isJoining ? "Joining voice" : "Join voice"}
+              title={isJoining ? "Joining voice" : "Join voice"}
+            >
+              <Mic size={16} aria-hidden="true" />
+              {isJoining ? "Joining..." : "Join voice"}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onToggleMute}
+                className={`rounded-full p-2.5 transition ${
+                  isMuted ? "bg-brand-pink/20 text-brand-pink" : "bg-white/10 text-white hover:bg-white/20"
+                }`}
+                aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
+                title={isMuted ? "Unmute microphone" : "Mute microphone"}
+              >
+                {isMuted ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                onClick={onLeave}
+                className="rounded-full bg-brand-pink p-2.5 text-white transition hover:bg-brand-pink/80"
+                aria-label="Leave voice"
+                title="Leave voice"
+              >
+                <PhoneOff size={16} aria-hidden="true" />
+              </button>
+            </>
+          )}
+
+          <span
+            className="flex items-center gap-1.5 px-2 text-xs text-slate-300"
+            title={`Voice participants: ${participantCount}`}
+          >
+            <UsersRound size={14} aria-hidden="true" />
+            {participantCount}
+          </span>
+
+          <span className="h-5 w-px bg-white/10" />
+
           <button
             type="button"
-            onClick={onJoin}
-            disabled={isJoining}
-            className="rounded-lg bg-sky-500 p-2 text-zinc-950 hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
-            aria-label={isJoining ? "Joining voice" : "Join voice"}
-            title={isJoining ? "Joining voice" : "Join voice"}
+            onClick={onChatToggle}
+            className={`rounded-full p-2.5 transition ${
+              isChatVisible ? "bg-brand-cyan text-ink" : "bg-white/10 text-white hover:bg-white/20"
+            }`}
+            aria-pressed={isChatVisible}
+            aria-label={isChatVisible ? "Close chat" : "Open chat"}
+            title={isChatVisible ? "Close chat" : "Open chat"}
           >
-            <Mic size={16} aria-hidden="true" />
+            <MessageCircle size={16} aria-hidden="true" />
           </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={onToggleMute}
-              className="rounded-lg bg-zinc-800 p-2 text-zinc-100 hover:bg-zinc-700"
-              aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
-              title={isMuted ? "Unmute microphone" : "Mute microphone"}
-            >
-              {isMuted ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
-            </button>
-            <button
-              type="button"
-              onClick={onLeave}
-              className="rounded-lg bg-rose-500 p-2 text-white hover:bg-rose-400"
-              aria-label="Leave voice"
-              title="Leave voice"
-            >
-              <PhoneOff size={16} aria-hidden="true" />
-            </button>
-          </>
-        )}
+        </div>
 
-        <span className="flex items-center gap-1 rounded bg-zinc-800 px-2 py-1 text-xs text-zinc-300" title={`Voice participants: ${participantCount}`}>
-          <UsersRound size={14} aria-hidden="true" />
-          {participantCount}
-        </span>
-        <button
-          type="button"
-          onClick={onChatToggle}
-          className="ml-auto rounded-lg bg-violet-500 p-2 text-zinc-950 hover:bg-violet-400"
-          aria-pressed={isChatVisible}
-          aria-label={isChatVisible ? "Close chat" : "Open chat"}
-          title={isChatVisible ? "Close chat" : "Open chat"}
-        >
-          <MessageCircle size={16} aria-hidden="true" />
-        </button>
-      </div>
+        {error ? (
+          <p className="absolute bottom-full left-1/2 mb-2 w-max max-w-[280px] -translate-x-1/2 rounded-lg bg-brand-pink/15 px-3 py-1.5 text-center text-xs text-brand-pink">
+            {error}
+          </p>
+        ) : null}
 
-      {error ? <p className="mt-2 text-xs text-rose-300">{error}</p> : null}
-
-      <div className="hidden">
-        {remotePeers.map((peer) => (
-          <RemoteAudio key={peer.socketId} stream={peer.stream} />
-        ))}
-      </div>
+        <div className="hidden">
+          {remotePeers.map((peer) => (
+            <RemoteAudio key={peer.socketId} stream={peer.stream} />
+          ))}
+        </div>
       </div>
 
       {(isSpeaking || activeSpeakerIds.length > 0) && (
-        <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex max-w-[260px] flex-col gap-2">
+        <div className="pointer-events-none absolute bottom-20 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2">
           {isSpeaking ? (
-            <span className="rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-200 shadow-lg">
+            <span className="rounded-full border border-brand-cyan/40 bg-brand-cyan/15 px-3 py-1.5 text-xs font-medium text-brand-cyan shadow-lg">
               You are speaking
             </span>
           ) : null}
           {activeSpeakerIds.map((socketId) => (
             <span
               key={socketId}
-              className="rounded-full border border-sky-400/40 bg-sky-500/20 px-3 py-1.5 text-xs font-medium text-sky-200 shadow-lg"
+              className="rounded-full border border-brand-lavender/40 bg-brand-violet/20 px-3 py-1.5 text-xs font-medium text-brand-lavender shadow-lg"
             >
               {`User ${socketId.slice(0, 6)} speaking`}
             </span>
